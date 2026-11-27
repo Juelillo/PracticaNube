@@ -1,7 +1,7 @@
 # PracticaNube: login con Laravel y balanceo de carga
 
-Aplicación Laravel 12 con registro e inicio de sesión (Laravel Breeze + Livewire).
-Cuando inicias sesión, el panel muestra **en qué servidor estás**. Si un servidor cae
+Aplicación Laravel 12 con registro e inicio de sesión propios (sin Breeze ni plantillas).
+Cuando inicias sesión, una tarjeta muestra **en qué servidor estás**. Si un servidor cae
 y el balanceador te manda a otro, sigues con la sesión iniciada y el panel avisa del cambio.
 
 ## Arquitectura
@@ -21,27 +21,29 @@ de cada servidor, así cualquier servidor reconoce al usuario. Todos los servido
 usar la **misma** base de datos y la **misma** `APP_KEY`; si la clave es distinta, la
 cookie de sesión no se puede descifrar y el usuario pierde la sesión al cambiar de servidor.
 
-## Qué se añadió sobre Breeze
+## Archivos principales
 
 | Archivo | Para qué |
 |---|---|
+| `routes/web.php` | Rutas de login, registro, panel y logout |
+| `app/Http/Controllers/AuthController.php` | Login, registro y logout; guarda en qué servidor iniciaste sesión |
+| `app/Http/Controllers/DashboardController.php` | Datos de la tarjeta del servidor |
+| `resources/views/auth/` | Formularios de login y registro |
+| `resources/views/dashboard.blade.php` | Tarjeta "Estás en el servidor…" y aviso de cambio |
+| `public/css/app.css` | Estilos (CSS normal, sin Tailwind ni npm) |
 | `config/app.php` (`server_name`) | Lee `APP_SERVER_NAME` del `.env`; si no existe, usa el hostname |
-| `app/Providers/AppServiceProvider.php` | Al iniciar sesión, guarda en la sesión en qué servidor se hizo |
-| `resources/views/dashboard.blade.php` | Muestra el servidor actual, el de inicio de sesión y el aviso de cambio |
-| `resources/views/components/server-badge.blade.php` | Barra superior "Atendido por: …" en todas las páginas |
 | `app/Http/Middleware/AddServedByHeader.php` | Cabecera `X-Served-By` en cada respuesta |
 | `bootstrap/app.php` | `trustProxies` para obtener la IP real del cliente detrás del balanceador |
 | `deploy/` | Ejemplos de configuración de Nginx y HAProxy |
 
 ## Instalación en cada servidor
 
-Requisitos: PHP 8.2+ (con `pdo_mysql`), Composer, Node.js y Apache o Nginx.
+Requisitos: PHP 8.2+ (con `pdo_mysql`), Composer y Apache o Nginx. No hace falta Node.js.
 
 ```bash
 git clone https://github.com/Juelillo/PracticaNube.git
 cd PracticaNube
 composer install --no-dev --optimize-autoloader
-npm install && npm run build
 cp .env.example .env
 ```
 

@@ -1,49 +1,35 @@
-@php
-    $servidorActual = config('app.server_name');
-    $servidorLogin  = session('login_server', $servidorActual);
-    $cambioServidor = $servidorLogin !== $servidorActual;
-@endphp
+@extends('layout')
 
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Panel
-        </h2>
-    </x-slot>
+@section('title', 'Panel')
 
-    <div class="py-12">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 text-gray-900">
-                <h3 class="text-2xl font-bold">Hola, {{ auth()->user()->name }} 👋</h3>
-                <p class="text-gray-500 text-sm">{{ auth()->user()->email }}</p>
+@section('content')
+<div class="card server-card">
+    <p class="muted">Hola, <strong>{{ $usuario->name }}</strong></p>
 
-                <div class="mt-6 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white text-center p-6">
-                    <span class="block text-sm opacity-90">Estás conectado al servidor</span>
-                    <span class="block text-4xl font-extrabold mt-1 break-all">{{ $servidorActual }}</span>
-                </div>
+    <span class="label">Estás en el servidor</span>
+    <span class="server-name">{{ $servidorActual }}</span>
 
-                @if ($cambioServidor)
-                    <div class="mt-4 rounded-lg bg-amber-100 text-amber-800 text-sm p-4">
-                        Iniciaste sesión en <strong>{{ $servidorLogin }}</strong>, pero ahora te está atendiendo
-                        <strong>{{ $servidorActual }}</strong>. El balanceador te cambió de servidor y tu sesión se mantuvo.
-                    </div>
-                @endif
-
-                <table class="w-full text-sm mt-6">
-                    <tbody class="divide-y divide-gray-200">
-                        <tr><th class="text-left text-gray-500 py-2 w-1/2">Servidor actual</th><td>{{ $servidorActual }}</td></tr>
-                        <tr><th class="text-left text-gray-500 py-2">Hostname</th><td>{{ gethostname() }}</td></tr>
-                        <tr><th class="text-left text-gray-500 py-2">IP del servidor</th><td>{{ request()->server('SERVER_ADDR') ?? request()->server('LOCAL_ADDR') ?? 'desconocida' }}</td></tr>
-                        <tr><th class="text-left text-gray-500 py-2">Servidor donde iniciaste sesión</th><td>{{ $servidorLogin }}</td></tr>
-                        <tr><th class="text-left text-gray-500 py-2">Hora de inicio de sesión</th><td>{{ session('login_time', '-') }}</td></tr>
-                        <tr><th class="text-left text-gray-500 py-2">Tu IP</th><td>{{ request()->ip() }}</td></tr>
-                    </tbody>
-                </table>
-
-                <a href="{{ route('dashboard') }}" class="inline-block mt-6 px-4 py-2 bg-gray-800 text-white text-sm rounded-md hover:bg-gray-700">
-                    Recargar
-                </a>
-            </div>
+    @if ($cambioServidor)
+        <div class="alert warn">
+            Iniciaste sesión en <strong>{{ $servidorLogin }}</strong>, pero ahora te atiende
+            <strong>{{ $servidorActual }}</strong>. El balanceador te cambió de servidor y tu sesión se mantuvo.
         </div>
+    @endif
+
+    <dl class="details">
+        <dt>IP del servidor</dt>    <dd>{{ $ipServidor }}</dd>
+        <dt>Hostname</dt>           <dd>{{ $hostname }}</dd>
+        <dt>Iniciaste sesión en</dt><dd>{{ $servidorLogin }}</dd>
+        <dt>Hora de inicio</dt>     <dd>{{ $horaLogin }}</dd>
+        <dt>Tu IP</dt>              <dd>{{ $ipCliente }}</dd>
+    </dl>
+
+    <div class="actions">
+        <a class="btn secondary" href="{{ route('dashboard') }}">Recargar</a>
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit">Cerrar sesión</button>
+        </form>
     </div>
-</x-app-layout>
+</div>
+@endsection
