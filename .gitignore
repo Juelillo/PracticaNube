@@ -1,0 +1,5 @@
+_laravel_backup/
+.env
+*.sqlite
+.vscode/
+.idea/
